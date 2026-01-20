@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PG Portal - Admin + Tenant</title>
+  <style>
+    :root{
+      --bg:#0b1220; --card:#111a2e; --txt:#e8eefc; --mut:#a8b4d6;
+      --line:#223154; --btn:#4f7cff; --btn2:#2a3c6a; --ok:#22c55e; --bad:#ef4444;
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
+    body{margin:0;background:linear-gradient(180deg,#070b14, #0b1220);color:var(--txt)}
+    .wrap{max-width:980px;margin:0 auto;padding:24px}
+    .top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#4f7cff,#22c55e)}
+    .muted{color:var(--mut)}
+    .grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+    @media(min-width:900px){.grid{grid-template-columns:1fr 1fr}}
+    .card{background:rgba(17,26,46,.95);border:1px solid var(--line);border-radius:18px;padding:18px}
+    h1,h2{margin:0 0 8px}
+    h1{font-size:22px}
+    h2{font-size:18px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .tab{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--txt);cursor:pointer}
+    .tab.active{background:var(--btn2);border-color:#35509a}
+    .row{display:grid;grid-template-columns:1fr;gap:12px}
+    @media(min-width:600px){.row.two{grid-template-columns:1fr 1fr}}
+    label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
+    input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0b142a;color:var(--txt)}
+    input:focus,select:focus{outline:2px solid #35509a}
+    .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    button{border:none;border-radius:12px;padding:11px 14px;cursor:pointer;color:white;background:var(--btn)}
+    button.secondary{background:var(--btn2);border:1px solid var(--line)}
+    button.danger{background:var(--bad)}
+    button.success{background:var(--ok)}
+    .small{font-size:12px}
+    .pill{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px}
+    .pill.pending{background:rgba(79,124,255,.12)}
+    .pill.approved{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.35)}
+    .pill.rejected{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.35)}
+    table{width:100%;border-collapse:collapse;margin-top:10px}
+    th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;font-size:13px;vertical-align:top}
+    th{color:var(--mut);font-weight:600}
+    .right{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+    .msg{margin-top:10px;padding:10px;border-radius:12px;border:1px solid var(--line);background:#0b142a}
+    .msg.ok{border-color:rgba(34,197,94,.4)}
+    .msg.bad{border-color:rgba(239,68,68,.4)}
+    code{background:#0b142a;border:1px solid var(--line);padding:2px 6px;border-radius:8px}
+    .footer{margin-top:16px;text-align:center;color:var(--mut)}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1>PG Business Portal</h1>
+          <div class="muted small">Tenant registration → Admin approval → Tenant login</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-view="tenant">Tenant</button>
+        <button class="tab" data-view="admin">Admin</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- TENANT AREA -->
+      <section class="card" id="tenantView">
+        <h2>Tenant</h2>
+        <div class="muted small">Register first. Admin must approve to login.</div>
+
+        <div class="tabs" style="margin-top:12px">
+          <button class="tab active" data-tenant-tab="register">Registration</button>
+          <button class="tab" data-tenant-tab="login">Login</button>
+        </div>
+
+        <!-- Tenant Register -->
+        <div id="tenantRegisterBox" style="margin-top:12px">
+          <div class="row two">
+            <div>
+              <label>Full Name</label>
+              <input id="t_name" placeholder="e.g., Chakradhar" />
+            </div>
+            <div>
+              <label>Phone</label>
+              <input id="t_phone" placeholder="e.g., 9876543210" />
+            </div>
+          </div>
+
+          <div class="row two" style="margin-top:10px">
+            <div>
+              <label>Email (used for login)</label>
+              <input id="t_email" placeholder="e.g., you@email.com" />
+            </div>
+            <div>
+              <label>Create Password</label>
+              <input id="t_pass" type="password" placeholder="Create password" />
+            </div>
+          </div>
+
+          <div class="row two" style="margin-top:10px">
+            <div>
+              <label>Room Preference</label>
+              <select id="t_room">
+                <option>Single</option>
+                <option>Shared</option>
+              </select>
+            </div>
+            <div>
+              <label>Move-in Date</label>
+              <input id="t_movein" type="date" />
+            </div>
+          </div>
+
+          <div class="btns">
+            <button onclick="tenantRegister()">Submit Registration</button>
+            <button class="secondary" onclick="resetTenantForm()">Clear</button>
+          </div>
+
+          <div id="tenantRegisterMsg" class="msg" style="display:none"></div>
+
+          <div class="muted small" style="margin-top:12px">
+            Tip: After registering, go to <b>Admin</b> → login → approve tenant.
+          </div>
+        </div>
+
+        <!-- Tenant Login -->
+        <div id="tenantLoginBox" style="margin-top:12px; display:none">
+          <div class="row">
+            <div>
+              <label>Email</label>
+              <input id="tl_email" placeholder="Registered email" />
+            </div>
+            <div style="margin-top:10px">
+              <label>Password</label>
+              <input id="tl_pass" type="password" placeholder="Password" />
+            </div>
+          </div>
+
+          <div class="btns">
+            <button onclick="tenantLogin()">Login</button>
+            <button class="secondary" onclick="tenantLogout()">Logout</button>
+          </div>
+
+          <div id="tenantLoginMsg" class="msg" style="display:none"></div>
+
+          <div id="tenantProfile" style="display:none; margin-top:12px" class="msg ok">
+            <b>Welcome!</b>
+            <div class="muted small" id="tenantProfileText" style="margin-top:6px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN AREA -->
+      <section class="card" id="adminView" style="display:none">
+        <h2>Admin</h2>
+        <div class="muted small">
+          Default: <code>admin</code> / <code>admin123</code>
+        </div>
+
+        <!-- Admin Login -->
+        <div id="adminLoginBox" style="margin-top:12px">
+          <div class="row two">
+            <div>
+              <label>Admin Username</label>
+              <input id="a_user" placeholder="admin" />
+            </div>
+            <div>
+              <label>Admin Password</label>
+              <input id="a_pass" type="password" placeholder="admin123" />
+            </div>
+          </div>
+
+          <div class="btns">
+            <button onclick="adminLogin()">Login</button>
+            <button class="secondary" onclick="adminLogout()">Logout</button>
+          </div>
+
+          <div id="adminLoginMsg" class="msg" style="display:none"></div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="adminDash" style="display:none; margin-top:12px">
+          <div class="row two">
+            <div class="msg">
+              <b>Registrations</b>
+              <div class="muted small">Approve tenants to allow login.</div>
+            </div>
+            <div class="right">
+              <button class="secondary" onclick="seedDemo()">Add Demo Tenant</button>
+              <button class="danger" onclick="clearAllData()">Clear All Data</button>
+            </div>
+          </div>
+
+          <div style="overflow:auto; margin-top:10px">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Contact</th>
+                  <th>Room / Move-in</th>
+                  <th>Status</th>
+                  <th style="text-align:right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tenantTable"></tbody>
+            </table>
+          </div>
+
+          <div class="muted small" style="margin-top:10px">
+            Note: This is browser storage (localStorage). For real business, connect backend + database.
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer small">
+      Works offline. Save as <b>pg-portal.html</b> and open in browser.
+    </div>
+  </div>
+
+  <script>
+    // ===================== CONFIG =====================
+    const ADMIN_USERNAME = "admin";
+    const ADMIN_PASSWORD = "admin123";
+
+    // Storage keys
+    const KEY_TENANTS = "pg_tenants_v1";
+    const KEY_ADMIN_SESSION = "pg_admin_session_v1";
+    const KEY_TENANT_SESSION = "pg_tenant_session_v1";
+
+    // ===================== HELPERS =====================
+    function $(id){ return document.getElementById(id); }
+
+    function showMsg(el, text, type){
+      el.style.display = "block";
+      el.classList.remove("ok","bad");
+      if(type) el.classList.add(type);
+      el.innerHTML = text;
+    }
+
+    function hideMsg(el){
+      el.style.display = "none";
+      el.classList.remove("ok","bad");
+      el.innerHTML = "";
+    }
+
+    function getTenants(){
+      try { return JSON.parse(localStorage.getItem(KEY_TENANTS)) || []; }
+      catch(e){ return []; }
+    }
+
+    function setTenants(list){
+      localStorage.setItem(KEY_TENANTS, JSON.stringify(list));
+    }
+
+    function makeId(){
+      return "T" + Date.now().toString(36) + Math.random().toString(36).slice(2,7).toUpperCase();
+    }
+
+    function statusPill(status){
+      const s = (status || "PENDING").toUpperCase();
+      if(s === "APPROVED") return '<span class="pill approved">APPROVED</span>';
+      if(s === "REJECTED") return '<span class="pill rejected">REJECTED</span>';
+      return '<span class="pill pending">PENDING</span>';
+    }
+
+    // ===================== NAV TABS =====================
+    // main tabs: tenant/admin
+    document.querySelectorAll(".top .tab").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        document.querySelectorAll(".top .tab").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        const view = btn.dataset.view;
+        $("tenantView").style.display = (view==="tenant") ? "block" : "none";
+        $("adminView").style.display  = (view==="admin")  ? "block" : "none";
+        if(view==="admin") refreshAdminUI();
+      });
+    });
+
+    // tenant sub tabs
+    document.querySelectorAll("[data-tenant-tab]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        document.querySelectorAll("[data-tenant-tab]").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tenantTab;
+        $("tenantRegisterBox").style.display = (tab==="register") ? "block" : "none";
+        $("tenantLoginBox").style.display = (tab==="login") ? "block" : "none";
+        hideMsg($("tenantRegisterMsg"));
+        hideMsg($("tenantLoginMsg"));
+      });
+    });
+
+    // ===================== TENANT REGISTER =====================
+    function resetTenantForm(){
+      $("t_name").value = "";
+      $("t_phone").value = "";
+      $("t_email").value = "";
+      $("t_pass").value = "";
+      $("t_room").value = "Single";
+      $("t_movein").value = "";
+      hideMsg($("tenantRegisterMsg"));
+    }
+
+    function tenantRegister(){
+      const name = $("t_name").value.trim();
+      const phone = $("t_phone").value.trim();
+      const email = $("t_email").value.trim().toLowerCase();
+      const pass = $("t_pass").value;
+      const room = $("t_room").value;
+      const movein = $("t_movein").value;
+
+      const msgEl = $("tenantRegisterMsg");
+      hideMsg(msgEl);
+
+      if(!name || !phone || !email || !pass){
+        showMsg(msgEl, "Please fill <b>Name, Phone, Email, Password</b>.", "bad");
+        return;
+      }
+      if(pass.length < 4){
+        showMsg(msgEl, "Password must be at least 4 characters.", "bad");
+        return;
+      }
+
+      const tenants = getTenants();
+      const exists = tenants.some(t => t.email === email);
+      if(exists){
+        showMsg(msgEl, "This email is already registered. Try Tenant Login.", "bad");
+        return;
+      }
+
+      const tenant = {
+        id: makeId(),
+        name, phone, email,
+        password: pass,      // NOTE: demo only. In real app, never store plain password.
+        roomType: room,
+        moveIn: movein || "",
+        status: "PENDING",
+        createdAt: new Date().toISOString()
+      };
+
+      tenants.unshift(tenant);
+      setTenants(tenants);
+
+      showMsg(msgEl,
+        `Registration submitted ✅<br>
+         Status: <b>PENDING</b><br>
+         Wait for admin approval to login.`, "ok"
+      );
+
+      resetTenantForm();
+      // keep success msg visible even after reset
+      showMsg(msgEl,
+        `Registration submitted ✅<br>
+         Status: <b>PENDING</b><br>
+         Wait for admin approval to login.`, "ok"
+      );
+    }
+
+    // ===================== TENANT LOGIN =====================
+    function tenantLogin(){
+      const email = $("tl_email").value.trim().toLowerCase();
+      const pass = $("tl_pass").value;
+      const msgEl = $("tenantLoginMsg");
+      hideMsg(msgEl);
+
+      if(!email || !pass){
+        showMsg(msgEl, "Enter Email and Password.", "bad");
+        return;
+      }
+
+      const tenants = getTenants();
+      const t = tenants.find(x => x.email === email);
+
+      if(!t){
+        showMsg(msgEl, "No tenant found with this email. Register first.", "bad");
+        return;
+      }
+      if(t.password !== pass){
+        showMsg(msgEl, "Wrong password.", "bad");
+        return;
+      }
+      if(t.status !== "APPROVED"){
+        showMsg(msgEl, `Your account is <b>${t.status}</b>. Admin approval required.`, "bad");
+        return;
+      }
+
+      localStorage.setItem(KEY_TENANT_SESSION, JSON.stringify({ tenantId: t.id, email: t.email }));
+      showMsg(msgEl, "Login successful ✅", "ok");
+      showTenantProfile();
+    }
+
+    function tenantLogout(){
+      localStorage.removeItem(KEY_TENANT_SESSION);
+      $("tenantProfile").style.display = "none";
+      showMsg($("tenantLoginMsg"), "Logged out.", "ok");
+    }
+
+    function showTenantProfile(){
+      const ses = JSON.parse(localStorage.getItem(KEY_TENANT_SESSION) || "null");
+      if(!ses){ $("tenantProfile").style.display = "none"; return; }
+
+      const t = getTenants().find(x => x.id === ses.tenantId);
+      if(!t){ $("tenantProfile").style.display = "none"; return; }
+
+      $("tenantProfile").style.display = "block";
+      $("tenantProfileText").innerHTML =
+        `Name: <b>${escapeHtml(t.name)}</b><br>
+         Email: <b>${escapeHtml(t.email)}</b><br>
+         Phone: <b>${escapeHtml(t.phone)}</b><br>
+         Room: <b>${escapeHtml(t.roomType)}</b><br>
+         Move-in: <b>${escapeHtml(t.moveIn || "-")}</b>`;
+    }
+
+    // ===================== ADMIN LOGIN & DASHBOARD =====================
+    function adminLogin(){
+      const u = $("a_user").value.trim();
+      const p = $("a_pass").value;
+      const msgEl = $("adminLoginMsg");
+      hideMsg(msgEl);
+
+      if(u === ADMIN_USERNAME && p === ADMIN_PASSWORD){
+        localStorage.setItem(KEY_ADMIN_SESSION, "true");
+        showMsg(msgEl, "Admin login successful ✅", "ok");
+        refreshAdminUI();
+      } else {
+        showMsg(msgEl, "Invalid admin credentials.", "bad");
+      }
+    }
+
+    function adminLogout(){
+      localStorage.removeItem(KEY_ADMIN_SESSION);
+      $("adminDash").style.display = "none";
+      showMsg($("adminLoginMsg"), "Admin logged out.", "ok");
+    }
+
+    function isAdmin(){
+      return localStorage.getItem(KEY_ADMIN_SESSION) === "true";
+    }
+
+    function refreshAdminUI(){
+      const dash = $("adminDash");
+      dash.style.display = isAdmin() ? "block" : "none";
+      if(isAdmin()) renderTenantTable();
+    }
+
+    function renderTenantTable(){
+      const tbody = $("tenantTable");
+      const tenants = getTenants();
+
+      if(tenants.length === 0){
+        tbody.innerHTML = `<tr><td colspan="5" class="muted">No registrations yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = tenants.map(t => {
+        const actions = isAdmin()
+          ? `
+            <div class="right">
+              <button class="success" onclick="setStatus('${t.id}','APPROVED')">Approve</button>
+              <button class="danger" onclick="setStatus('${t.id}','REJECTED')">Reject</button>
+              <button class="secondary" onclick="removeTenant('${t.id}')">Delete</button>
+            </div>`
+          : "";
+
+        return `
+          <tr>
+            <td>
+              <b>${escapeHtml(t.name)}</b><br>
+              <span class="muted small">ID: ${escapeHtml(t.id)}</span>
+            </td>
+            <td>
+              ${escapeHtml(t.email)}<br>
+              <span class="muted small">${escapeHtml(t.phone)}</span>
+            </td>
+            <td>
+              ${escapeHtml(t.roomType)}<br>
+              <span class="muted small">Move-in: ${escapeHtml(t.moveIn || "-")}</span>
+            </td>
+            <td>${statusPill(t.status)}</td>
+            <td style="text-align:right">${actions}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function setStatus(id, status){
+      if(!isAdmin()) return;
+
+      const tenants = getTenants();
+      const idx = tenants.findIndex(t => t.id === id);
+      if(idx === -1) return;
+
+      tenants[idx].status = status;
+      tenants[idx].updatedAt = new Date().toISOString();
+      setTenants(tenants);
+
+      // If tenant got rejected, clear tenant session if that tenant is logged in
+      const ses = JSON.parse(localStorage.getItem(KEY_TENANT_SESSION) || "null");
+      if(ses && ses.tenantId === id && status !== "APPROVED"){
+        localStorage.removeItem(KEY_TENANT_SESSION);
+      }
+
+      renderTenantTable();
+      showTenantProfile();
+    }
+
+    function removeTenant(id){
+      if(!isAdmin()) return;
+      const tenants = getTenants().filter(t => t.id !== id);
+      setTenants(tenants);
+
+      const ses = JSON.parse(localStorage.getItem(KEY_TENANT_SESSION) || "null");
+      if(ses && ses.tenantId === id){
+        localStorage.removeItem(KEY_TENANT_SESSION);
+      }
+
+      renderTenantTable();
+      showTenantProfile();
+    }
+
+    function clearAllData(){
+      if(!isAdmin()) return;
+      if(!confirm("Delete all tenant data?")) return;
+      localStorage.removeItem(KEY_TENANTS);
+      localStorage.removeItem(KEY_TENANT_SESSION);
+      renderTenantTable();
+      showTenantProfile();
+    }
+
+    function seedDemo(){
+      if(!isAdmin()) return;
+      const tenants = getTenants();
+      tenants.unshift({
+        id: makeId(),
+        name: "Demo Tenant",
+        phone: "9999999999",
+        email: "demo@tenant.com",
+        password: "1234",
+        roomType: "Shared",
+        moveIn: "",
+        status: "PENDING",
+        createdAt: new Date().toISOString()
+      });
+      setTenants(tenants);
+      renderTenantTable();
+    }
+
+    // ===================== SECURITY-ish HELPERS =====================
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[s]));
+    }
+
+    // ===================== INIT =====================
+    (function init(){
+      // Restore sessions UI
+      refreshAdminUI();
+      showTenantProfile();
+    })();
+  </script>
+</body>
+</html>
